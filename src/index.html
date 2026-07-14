@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WealthCalc — Free Financial &amp; Investment Calculators | Plan Your Money</title>
+<meta name="description" content="Free compound interest calculator, retirement planner, investment return calculator, and more. See how your money grows and start investing smarter today. No signup required.">
+<meta name="keywords" content="compound interest calculator, retirement calculator, investment calculator, ROI calculator, financial calculator, wealth calculator, free financial tools">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="WealthCalc — Free Financial Calculators">
+<meta property="og:description" content="Calculate your compound interest, retirement savings, and investment returns. Free, no signup.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://wealthcalc.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WealthCalc — Free Financial Calculators">
+<meta name="twitter:description" content="See how your money grows with free compound interest, retirement, and investment calculators.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0a0e14;
+    --surface: #131820;
+    --surface2: #1a212e;
+    --border: #252d3a;
+    --text: #c8ccd4;
+    --text-dim: #6b7280;
+    --gold: #d4a843;
+    --gold-light: #f0d078;
+    --gold-dark: #a67c2e;
+    --gold-glow: rgba(212,168,67,0.15);
+    --accent: #56b6c2;
+    --accent-glow: rgba(86,182,194,0.12);
+    --red: #e0556a;
+    --green: #5cb878;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -20%, rgba(212,168,67,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 85% 60%, rgba(86,182,194,0.04) 0%, transparent 60%);
+  }
+
+  /* Header */
+  header {
+    padding: 1.5rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,14,20,0.92);
+    backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 700; color: var(--gold);
+    letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .logo-icon { font-size: 1.6rem; }
+  nav { display: flex; gap: 1.5rem; align-items: center; }
+  nav a {
+    color: var(--text-dim); text-decoration: none;
+    font-size: 0.875rem; font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--gold); }
+
+  /* Hero */
+  .hero {
+    text-align: center; padding: 5rem 2rem 3rem;
+    max-width: 800px; margin: 0 auto;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700; line-height: 1.15;
+    color: #e8ebe8; letter-spacing: -0.02em;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    font-size: 1.15rem; color: var(--text-dim);
+    max-width: 560px; margin: 1.25rem auto 0;
+    line-height: 1.65;
+  }
+
+  /* Calculator grid */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.5rem;
+    padding: 0 2rem 4rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .calc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .calc-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .calc-card:hover { border-color: var(--gold); box-shadow: 0 0 40px var(--gold-glow); }
+  .calc-card:hover::before { opacity: 1; }
+  .calc-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.35rem; font-weight: 700;
+    color: var(--gold-light); margin-bottom: 0.35rem;
+  }
+  .calc-card .subtitle {
+    font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1.5rem;
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block; font-size: 0.8rem; font-weight: 600;
+    color: var(--text-dim); text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 0.35rem;
+  }
+  .input-row {
+    display: flex; align-items: center;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: var(--gold); }
+  .input-row .prefix {
+    padding: 0.6rem 0 0.6rem 0.8rem;
+    font-size: 0.85rem; color: var(--text-dim);
+    font-family: var(--font-mono); user-select: none;
+  }
+  .input-row input {
+    flex: 1; background: transparent; border: none; outline: none;
+    padding: 0.6rem 0.8rem 0.6rem 0;
+    color: var(--text); font-size: 0.95rem; font-family: var(--font-body);
+    width: 100%;
+  }
+  .input-row input::-webkit-inner-spin-button { opacity: 0.3; }
+  .btn {
+    width: 100%; padding: 0.75rem; margin-top: 0.5rem;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border: none; border-radius: var(--radius-sm);
+    color: #0a0e14; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; font-family: var(--font-body);
+    letter-spacing: 0.02em;
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px var(--gold-glow); }
+  .btn:active { transform: translateY(0); }
+
+  /* Results */
+  .result-box {
+    margin-top: 1.25rem; padding: 1.25rem;
+    background: var(--surface2); border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .result-box .label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.2rem; }
+  .result-box .value {
+    font-family: var(--font-mono); font-size: 1.6rem; font-weight: 500;
+    color: var(--gold-light);
+  }
+  .result-box .detail {
+    font-size: 0.82rem; color: var(--text-dim); margin-top: 0.4rem;
+    line-height: 1.5;
+  }
+  .result-box .breakdown {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+    margin-top: 0.75rem; padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .breakdown-item .bl { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .breakdown-item .bv { font-family: var(--font-mono); font-size: 1rem; color: var(--text); font-weight: 500; }
+
+  /* Affiliate CTA */
+  .affiliate-cta {
+    margin-top: 1rem; padding: 0.75rem 1rem;
+    background: var(--accent-glow); border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent);
+    font-size: 0.85rem; color: var(--text);
+    line-height: 1.5;
+  }
+  .affiliate-cta a {
+    color: var(--accent); font-weight: 600; text-decoration: none;
+    border-bottom: 1px dotted var(--accent);
+  }
+  .affiliate-cta a:hover { color: #72d5e0; border-bottom-style: solid; }
+
+  /* Bottom content section */
+  .content-section {
+    max-width: 800px; margin: 0 auto; padding: 3rem 2rem 5rem;
+  }
+  .content-section h2 {
+    font-family: var(--font-display); font-size: 1.8rem;
+    color: var(--gold-light); margin-bottom: 1rem;
+  }
+  .content-section h3 {
+    font-size: 1.15rem; color: var(--text); margin: 1.75rem 0 0.75rem;
+    font-weight: 600;
+  }
+  .content-section p {
+    color: var(--text-dim); font-size: 0.95rem;
+    margin-bottom: 1rem; line-height: 1.7;
+  }
+  .content-section ul {
+    color: var(--text-dim); font-size: 0.95rem;
+    padding-left: 1.25rem; margin-bottom: 1rem;
+  }
+  .content-section li { margin-bottom: 0.4rem; line-height: 1.6; }
+  .content-section a { color: var(--accent); }
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 2.5rem 0;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center; padding: 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim); font-size: 0.8rem;
+  }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--gold); }
+
+  /* Disclaimer warning */
+  .disclaimer {
+    background: rgba(224,85,106,0.08);
+    border: 1px solid rgba(224,85,106,0.2);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem; color: var(--text-dim);
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 768px) {
+    .calc-grid { grid-template-columns: 1fr; padding: 0 1rem 3rem; }
+    header { padding: 1rem; }
+    .hero { padding: 3rem 1rem 2rem; }
+    .content-section { padding: 2rem 1rem 3rem; }
+    nav { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-icon">📊</span> WealthCalc</div>
+  <nav>
+    <a href="#calculators">Calculators</a>
+    <a href="#guide">Guide</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>See How Your <span>Money Grows</span></h1>
+  <p>Free financial calculators to plan your wealth. No signup. No ads. Just the numbers that matter.</p>
+</section>
+
+<!-- Calculators -->
+<div id="calculators" class="calc-grid">
+
+  <!-- 1. Compound Interest -->
+  <div class="calc-card">
+    <h2>Compound Interest</h2>
+    <p class="subtitle">See how your investments multiply over time</p>
+    <div class="form-group">
+      <label>Initial Investment</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="ci-principal" value="10000" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Monthly Contribution</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="ci-monthly" value="500" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Annual Return (%)</label>
+      <div class="input-row"><input type="number" id="ci-rate" value="8" min="0" max="100" step="0.1"><span class="prefix">%</span></div>
+    </div>
+    <div class="form-group">
+      <label>Years</label>
+      <div class="input-row"><input type="number" id="ci-years" value="20" min="1" max="60"></div>
+    </div>
+    <button class="btn" onclick="calcCompound()">Calculate Returns</button>
+    <div id="ci-result"></div>
+  </div>
+
+  <!-- 2. Retirement Planner -->
+  <div class="calc-card">
+    <h2>Retirement Planner</h2>
+    <p class="subtitle">Will you have enough to retire comfortably?</p>
+    <div class="form-group">
+      <label>Current Savings</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="ret-current" value="50000" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Monthly Contribution</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="ret-monthly" value="1000" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Years to Retirement</label>
+      <div class="input-row"><input type="number" id="ret-years" value="25" min="1" max="50"></div>
+    </div>
+    <div class="form-group">
+      <label>Expected Return (%)</label>
+      <div class="input-row"><input type="number" id="ret-rate" value="7" min="0" max="20" step="0.1"><span class="prefix">%</span></div>
+    </div>
+    <button class="btn" onclick="calcRetirement()">Plan My Retirement</button>
+    <div id="ret-result"></div>
+  </div>
+
+  <!-- 3. Investment Return (ROI) -->
+  <div class="calc-card">
+    <h2>Investment ROI</h2>
+    <p class="subtitle">Calculate your return on any investment</p>
+    <div class="form-group">
+      <label>Amount Invested</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="roi-invested" value="5000" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Current Value</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="roi-current" value="8500" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Holding Period (months)</label>
+      <div class="input-row"><input type="number" id="roi-months" value="36" min="1"></div>
+    </div>
+    <button class="btn" onclick="calcROI()">Calculate ROI</button>
+    <div id="roi-result"></div>
+  </div>
+
+  <!-- 4. Dollar-Cost Averaging -->
+  <div class="calc-card">
+    <h2>Dollar-Cost Averaging</h2>
+    <p class="subtitle">The power of investing regularly in any market</p>
+    <div class="form-group">
+      <label>Monthly Investment</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="dca-monthly" value="200" min="1"></div>
+    </div>
+    <div class="form-group">
+      <label>Annual Return (%)</label>
+      <div class="input-row"><input type="number" id="dca-rate" value="10" min="0" max="30" step="0.1"><span class="prefix">%</span></div>
+    </div>
+    <div class="form-group">
+      <label>Years</label>
+      <div class="input-row"><input type="number" id="dca-years" value="15" min="1" max="50"></div>
+    </div>
+    <button class="btn" onclick="calcDCA()">Calculate Growth</button>
+    <div id="dca-result"></div>
+  </div>
+
+  <!-- 5. Savings Goal -->
+  <div class="calc-card">
+    <h2>Savings Goal</h2>
+    <p class="subtitle">How long until you reach your target?</p>
+    <div class="form-group">
+      <label>Target Amount</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="sg-target" value="100000" min="1"></div>
+    </div>
+    <div class="form-group">
+      <label>Starting Amount</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="sg-start" value="10000" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Monthly Contribution</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="sg-monthly" value="500" min="1"></div>
+    </div>
+    <div class="form-group">
+      <label>Annual Return (%)</label>
+      <div class="input-row"><input type="number" id="sg-rate" value="7" min="0" max="20" step="0.1"><span class="prefix">%</span></div>
+    </div>
+    <button class="btn" onclick="calcSavingsGoal()">Calculate Timeline</button>
+    <div id="sg-result"></div>
+  </div>
+
+  <!-- 6. Inflation Impact -->
+  <div class="calc-card">
+    <h2>Inflation Calculator</h2>
+    <p class="subtitle">What will your money really be worth?</p>
+    <div class="form-group">
+      <label>Amount Today</label>
+      <div class="input-row"><span class="prefix">$</span><input type="number" id="inf-amount" value="100000" min="0"></div>
+    </div>
+    <div class="form-group">
+      <label>Annual Inflation Rate (%)</label>
+      <div class="input-row"><input type="number" id="inf-rate" value="3" min="0" max="20" step="0.1"><span class="prefix">%</span></div>
+    </div>
+    <div class="form-group">
+      <label>Years</label>
+      <div class="input-row"><input type="number" id="inf-years" value="20" min="1" max="60"></div>
+    </div>
+    <button class="btn" onclick="calcInflation()">Calculate Future Value</button>
+    <div id="inf-result"></div>
+  </div>
+</div>
+
+<!-- Educational Content & Affiliate Integration -->
+<div class="content-section">
+  <div id="guide">
+    <h2>How to Actually Grow Your Money in 2026</h2>
+    <p>Calculators are useful, but they're only step one. To actually build wealth, you need a strategy and the right tools. Here's what works — based on real data, not wishful thinking.</p>
+
+    <h3>Start With Index Funds (Not Individual Stocks)</h3>
+    <p>The S&amp;P 500 has returned an average of 10.56% per year since 1957. Most people who pick individual stocks underperform the market — by a lot. The single best thing a beginner can do is open an account with a brokerage that offers commission-free trading and low-cost index funds, then invest consistently every month.</p>
+    <p>We recommend <a href="https://www.fidelity.com/" target="_blank" rel="sponsored nofollow">Fidelity</a> for its zero-fee index funds and comprehensive tools, or <a href="https://robinhood.com/" target="_blank" rel="sponsored nofollow">Robinhood</a> for the most beginner-friendly mobile experience with fractional shares starting at $1.</p>
+
+    <h3>Let Automation Do the Heavy Lifting</h3>
+    <p>Robo-advisors like <a href="https://www.wealthfront.com/" target="_blank" rel="sponsored nofollow">Wealthfront</a> automatically invest your money in diversified ETF portfolios based on your risk tolerance. They handle rebalancing, tax-loss harvesting, and dividend reinvestment — all for a 0.25% annual fee. If you'd rather set it and forget it, this is the closest thing to true passive income in investing.</p>
+
+    <h3>The 50/30/20 Rule Still Works</h3>
+    <p>If you're wondering <em>how much</em> to invest, the classic rule is a solid starting point:</p>
+    <ul>
+      <li><strong>50%</strong> of your income goes to needs (rent, food, bills)</li>
+      <li><strong>30%</strong> goes to wants (entertainment, dining out)</li>
+      <li><strong>20%</strong> goes to savings and investments</li>
+    </ul>
+    <p>Even if you start with just 5% and increase it by 1% each year, the compound effect over decades is transformative. Use our <strong>Dollar-Cost Averaging calculator</strong> above to see exactly how much $100/month grows into over 20-30 years.</p>
+
+    <h3>Consider Real Estate Exposure (Without Buying Property)</h3>
+    <p>Platforms like <a href="https://fundrise.com/" target="_blank" rel="sponsored nofollow">Fundrise</a> let you invest in commercial and residential real estate with as little as $10. Long-term net returns average around 7%, and you don't need to deal with tenants, repairs, or mortgages. It's the easiest way to add real estate to your portfolio if you're not ready to buy property.</p>
+
+    <h3>The Power of Starting Early</h3>
+    <p>A 25-year-old investing $300/month at 8% will have approximately <strong>$931,000</strong> by age 65. If they wait until 35 and invest $600/month (double), they'll only have about <strong>$679,000</strong>. Time in the market beats timing the market — every single time. That's the real secret that calculators reveal.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div id="about">
+    <h2>About WealthCalc</h2>
+    <p>WealthCalc is a free, no-signup collection of financial calculators designed to help you make smarter money decisions. We don't track you, we don't sell your data, and we don't require an account. The calculators run entirely in your browser — no data is ever sent anywhere.</p>
+    <div class="disclaimer">
+      <strong>⚠️ Disclaimer:</strong> WealthCalc provides educational estimates only. Results assume constant annual returns, which is not how real markets work. This is not financial advice. All investing involves risk. Past performance does not guarantee future results. We may earn commissions from some linked platforms at no cost to you.
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 WealthCalc — Free Financial Calculators</p>
+  <p style="margin-top:0.4rem"><a href="#calculators">All Calculators</a> · <a href="#guide">Investing Guide</a> · <a href="#about">About</a></p>
+</footer>
+
+<script>
+function fmt(n) { return '$' + n.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0}); }
+function fmtPct(n) { return n.toFixed(1) + '%'; }
+function fmtMo(n) {
+  const y = Math.floor(n/12), m = Math.round(n%12);
+  return (y>0?y+' year'+(y>1?'s':' '):'') + (m>0?m+' month'+(m>1?'s':''):'');
+}
+
+function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+// 1. Compound Interest
+function calcCompound() {
+  const P = getVal('ci-principal'), M = getVal('ci-monthly'), r = getVal('ci-rate')/100, n = getVal('ci-years');
+  const mr = r/12, months = n*12;
+  let fv = P * Math.pow(1+mr, months);
+  for (let i=1; i<=months; i++) fv += M * Math.pow(1+mr, months-i);
+  const totalContrib = P + M*months, interest = fv - totalContrib;
+  const el = document.getElementById('ci-result');
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="label">Future Value</div>
+      <div class="value">${fmt(fv)}</div>
+      <div class="detail">After ${n} years of ${fmt(M)}/month at ${fmtPct(r*100)} return</div>
+      <div class="breakdown">
+        <div class="breakdown-item"><div class="bl">Total Invested</div><div class="bv">${fmt(totalContrib)}</div></div>
+        <div class="breakdown-item"><div class="bl">Investment Gains</div><div class="bv" style="color:var(--green)">${fmt(interest)}</div></div>
+      </div>
+    </div>
+    ${interest>50000 ? `<div class="affiliate-cta">That's ${fmt(interest)} you're leaving on the table if you don't start. Open a free <a href="https://www.fidelity.com/" target="_blank" rel="sponsored nofollow">Fidelity account</a> today — zero fees, zero account minimum.</div>` : ''}
+  `;
+}
+
+// 2. Retirement
+function calcRetirement() {
+  const P = getVal('ret-current'), M = getVal('ret-monthly'), n = getVal('ret-years'), r = getVal('ret-rate')/100;
+  const mr = r/12, months = n*12;
+  let fv = P * Math.pow(1+mr, months);
+  for (let i=1; i<=months; i++) fv += M * Math.pow(1+mr, months-i);
+  const total = P + M*months, gains = fv - total;
+  const monthlyDraw = fv * 0.04 / 12; // 4% rule
+  const el = document.getElementById('ret-result');
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="label">Nest Egg at Retirement</div>
+      <div class="value">${fmt(fv)}</div>
+      <div class="detail">Using the 4% rule: ~${fmt(monthlyDraw)}/month in retirement</div>
+      <div class="breakdown">
+        <div class="breakdown-item"><div class="bl">Contributions</div><div class="bv">${fmt(total)}</div></div>
+        <div class="breakdown-item"><div class="bl">Growth</div><div class="bv" style="color:var(--green)">${fmt(gains)}</div></div>
+      </div>
+    </div>
+    ${monthlyDraw<3000 ? `<div class="affiliate-cta">Your projected retirement income is ${fmt(monthlyDraw)}/month. Boost it by increasing contributions through an IRA — <a href="https://robinhood.com/" target="_blank" rel="sponsored nofollow">Robinhood</a> offers a 3% IRA match for Gold members.</div>` : ''}
+  `;
+}
+
+// 3. ROI
+function calcROI() {
+  const invested = getVal('roi-invested'), current = getVal('roi-current'), months = getVal('roi-months');
+  if (invested <= 0) { document.getElementById('roi-result').innerHTML = '<div class="result-box"><div class="value">—</div><div class="detail">Enter an investment amount.</div></div>'; return; }
+  const gain = current - invested, roi = (gain/invested)*100;
+  const annualized = (Math.pow(current/invested, 12/months)-1)*100;
+  const el = document.getElementById('roi-result');
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="label">Total Return</div>
+      <div class="value" style="color:${gain>=0?'var(--green)':'var(--red)'}">${gain>=0?'+':''}${fmtPct(roi)}</div>
+      <div class="detail">${gain>=0?'Profit':'Loss'}: ${fmt(Math.abs(gain))} over ${fmtMo(months)}</div>
+      <div class="breakdown">
+        <div class="breakdown-item"><div class="bl">Annualized Return</div><div class="bv" style="color:${annualized>=0?'var(--green)':'var(--red)'}">${fmtPct(annualized)}</div></div>
+        <div class="breakdown-item"><div class="bl">Invested</div><div class="bv">${fmt(invested)}</div></div>
+      </div>
+    </div>
+    ${annualized>7 ? `<div class="affiliate-cta">That's a strong ${fmtPct(annualized)} annualized return! Want to keep compounding? <a href="https://www.wealthfront.com/" target="_blank" rel="sponsored nofollow">Wealthfront</a> automates your portfolio with tax-smart strategies — start with $500.</div>`: annualized<3 ? `<div class="affiliate-cta">A ${fmtPct(annualized)} return is below market average (~10%). Consider diversifying with <a href="https://www.fidelity.com/" target="_blank" rel="sponsored nofollow">Fidelity's commission-free ETFs</a> to improve your portfolio performance.</div>` : ''}
+  `;
+}
+
+// 4. DCA
+function calcDCA() {
+  const M = getVal('dca-monthly'), r = getVal('dca-rate')/100, n = getVal('dca-years');
+  const mr = r/12, months = n*12;
+  let fv = 0;
+  for (let i=1; i<=months; i++) fv += M * Math.pow(1+mr, months-i);
+  const total = M*months, gains = fv - total;
+  const el = document.getElementById('dca-result');
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="label">Portfolio Value</div>
+      <div class="value">${fmt(fv)}</div>
+      <div class="detail">Investing ${fmt(M)}/month for ${n} years</div>
+      <div class="breakdown">
+        <div class="breakdown-item"><div class="bl">Total Invested</div><div class="bv">${fmt(total)}</div></div>
+        <div class="breakdown-item"><div class="bl">Growth</div><div class="bv" style="color:var(--green)">${fmt(gains)}</div></div>
+      </div>
+    </div>
+    ${M<500 ? `<div class="affiliate-cta">Starting small is smart. At ${fmt(M)}/month, you're building a ${fmt(fv)} portfolio. Ready to automate? <a href="https://robinhood.com/" target="_blank" rel="sponsored nofollow">Robinhood</a> lets you set up recurring investments in seconds — no minimums.</div>` : ''}
+  `;
+}
+
+// 5. Savings Goal
+function calcSavingsGoal() {
+  const target = getVal('sg-target'), start = getVal('sg-start'), M = getVal('sg-monthly'), r = getVal('sg-rate')/100;
+  const mr = r/12;
+  if (start >= target) { document.getElementById('sg-result').innerHTML = '<div class="result-box"><div class="value">Done!</div><div class="detail">You have already reached your target.</div></div>'; return; }
+  if (M <= 0 || r <= 0) {
+    let months = (target-start)/M;
+    if (months <= 0 || !isFinite(months)) { document.getElementById('sg-result').innerHTML = '<div class="result-box"><div class="value">—</div><div class="detail">Increase your monthly contribution to reach this goal.</div></div>'; return; }
+    const el = document.getElementById('sg-result');
+    el.innerHTML = `<div class="result-box"><div class="label">Time to Goal</div><div class="value">${fmtMo(months)}</div><div class="detail">At ${fmt(M)}/month with 0% return (saving only)</div></div>`;
+    return;
+  }
+  let bal = start, months = 0;
+  while (bal < target && months < 1200) { bal = bal*(1+mr) + M; months++; }
+  if (months >= 1200) { document.getElementById('sg-result').innerHTML = '<div class="result-box"><div class="value">100+ years</div><div class="detail">Increase contributions or find higher returns.</div></div>'; return; }
+  const total = start + M*months, gains = bal - total;
+  const el = document.getElementById('sg-result');
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="label">Time to ${fmt(target)}</div>
+      <div class="value">${fmtMo(months)}</div>
+      <div class="detail">Starting from ${fmt(start)} with ${fmt(M)}/month at ${fmtPct(r*100)}</div>
+      <div class="breakdown">
+        <div class="breakdown-item"><div class="bl">You Contribute</div><div class="bv">${fmt(total)}</div></div>
+        <div class="breakdown-item"><div class="bl">Growth Adds</div><div class="bv" style="color:var(--green)">${fmt(gains)}</div></div>
+      </div>
+    </div>
+  `;
+}
+
+// 6. Inflation
+function calcInflation() {
+  const amount = getVal('inf-amount'), r = getVal('inf-rate')/100, n = getVal('inf-years');
+  const fv = amount * Math.pow(1+r, n);
+  const loss = fv - amount;
+  const realVal = amount / Math.pow(1+r, n);
+  const el = document.getElementById('inf-result');
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="label">Future Cost (Nominal)</div>
+      <div class="value">${fmt(fv)}</div>
+      <div class="detail">What ${fmt(amount)} today will cost in ${n} years at ${fmtPct(r*100)} inflation</div>
+      <div class="breakdown">
+        <div class="breakdown-item"><div class="bl">Inflation Erodes</div><div class="bv" style="color:var(--red)">${fmt(loss)}</div></div>
+        <div class="breakdown-item"><div class="bl">Today's ${fmt(amount)} in ${n}yr</div><div class="bv">${fmt(realVal)}</div></div>
+      </div>
+    </div>
+    <div class="affiliate-cta">Inflation is why cash alone won't build wealth. ${fmt(amount)} sitting in a checking account becomes worth only ${fmt(realVal)} in purchasing power. To beat inflation, invest in assets that grow — <a href="https://www.fidelity.com/" target="_blank" rel="sponsored nofollow">Fidelity's commission-free ETFs</a> have historically returned 7-10% annually.</div>
+  `;
+}
+
+// Run on load
+window.addEventListener('DOMContentLoaded', () => {
+  calcCompound(); calcRetirement(); calcROI(); calcDCA(); calcSavingsGoal(); calcInflation();
+});
+</script>
+
+</body>
+</html>
